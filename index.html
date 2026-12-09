@@ -245,11 +245,13 @@ class Component extends DCLogic {
     const placed = [];
     pins.slice().sort((a, b) => b.count - a.count).forEach((p) => {
       if (!p.showName) return;
-      const r = parseFloat(p.style.split('width: ')[1]) / 2, tw = p.name.length * 7.6 + 12;
+      const r0 = parseFloat(p.style.split('width: ')[1]) / 2, r = r0 + (p.style.indexOf('0 0 0 6px #C9A24A') >= 0 ? 6 : 0), tw = p.name.length * 7.6 + 12;
       const right = [p.g.x + r + 8, p.g.y - 11, p.g.x + r + 8 + tw, p.g.y + 11], left = [p.g.x - r - 8 - tw, p.g.y - 11, p.g.x - r - 8, p.g.y + 11];
-      const ok = (bx) => !boxes.some((o) => hit(o, bx) && !(o[0] === p.g.x - r && o[1] === p.g.y - r)) && !placed.some((o) => hit(o, bx));
-      if (ok(right)) { placed.push(right); p.nameStyle = p.nameStyle.replace(/left: [^;]+;/, 'left: ' + right[0] + 'px;'); }
-      else if (ok(left)) { placed.push(left); p.nameStyle = p.nameStyle.replace(/left: [^;]+;/, 'left: ' + left[0] + 'px;'); }
+      const above = [p.g.x - tw / 2, p.g.y - r - 30, p.g.x + tw / 2, p.g.y - r - 8], below = [p.g.x - tw / 2, p.g.y + r + 8, p.g.x + tw / 2, p.g.y + r + 30];
+      const pad = (bx) => [bx[0] - 14, bx[1] - 4, bx[2] + 14, bx[3] + 4];
+      const ok = (bx) => !boxes.some((o) => hit(o, pad(bx)) && !(o[0] === p.g.x - r0 && o[1] === p.g.y - r0)) && !placed.some((o) => hit(o, pad(bx)));
+      const spot = [right, left, above, below].find(ok);
+      if (spot) { placed.push(spot); p.nameStyle = p.nameStyle.replace(/left: [^;]+;/, 'left: ' + spot[0] + 'px;').replace(/top: [^;]+;/, 'top: ' + (spot[1] + spot[3]) / 2 + 'px;'); }
       else p.showName = false;
     });
     const act = pins.find((p) => p.id === s.active);
